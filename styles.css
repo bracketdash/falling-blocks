@@ -97,6 +97,7 @@
 @media (max-width: 340px) { #tools > button { padding-inline: 7px; } #best { min-width: 0; } #hands button { min-width: 54px; } }
 
 @media (min-width: 960px) {
-  .play { --s: min(34px, max(18px, (100svh - 230px) / 20)); }
+  /* (Playset scales the page up on big screens, so the window's height is divided by that.) */
+  .play { --s: min(44px, max(12px, (100dvh / var(--ps-zoom) - 180px) / 20)); }
   .side { padding-top: 44px; }
 }
