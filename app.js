@@ -57,7 +57,7 @@
   const best = () => (ranked[0] ? dropAt(ranked[0].turn, ranked[0].col) : 0);
 
   let clean = 0; // a moment to enjoy it before the next mess
-  const auto = Autoplay($("auto"), {
+  const auto = Playset.autoplay($("auto"), {
     rate,
     step() {
       if (editing || isOver()) return undefined;

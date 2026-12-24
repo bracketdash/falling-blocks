@@ -85,9 +85,6 @@
 /* ---------- the buttons ---------- */
 
 #best { min-width: 212px; }
-.autoplay { align-items: center; display: inline-flex; gap: 6px; }
-.autoplay svg { fill: currentColor; height: 16px; width: 16px; }
-.autoplay[aria-pressed="false"] .stop, .autoplay[aria-pressed="true"] .go { display: none; }
 #hands svg { display: block; fill: none; height: 20px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; width: 20px; }
 #hands button { min-width: 62px; }
 #left, #right { display: inline-grid; place-items: center; }
