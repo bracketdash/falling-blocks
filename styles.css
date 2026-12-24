@@ -1,0 +1,102 @@
+/* Falling Blocks: only what's particular to this app.
+   The frame and colors come from Playset (playset.css). */
+
+.ps-turn { font-variant-numeric: tabular-nums; margin: 0 0 var(--ps-space-3); }
+[hidden] { display: none !important; }
+
+/* Each piece has its own color, the same in light and dark. */
+.p1 { --c1: #35a9c9; }
+.p2 { --c1: #e0b22e; }
+.p3 { --c1: #9a63c4; }
+.p4 { --c1: #58a94c; }
+.p5 { --c1: #d4504f; }
+.p6 { --c1: #4a74c9; }
+.p7 { --c1: #e08a3a; }
+
+/* ---------- the board ---------- */
+
+/* It all fits on the screen at once: the squares are sized to the height as well as the width. */
+.play {
+  --s: min(30px, (100vw - 24px - 84px) / 10, max(15px, (100svh - 330px) / 20));
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.board {
+  background: #1b2430;
+  border: 3px solid #3a4757;
+  border-radius: 8px;
+  box-sizing: content-box;
+  flex: none;
+  height: calc(var(--s) * 20);
+  overflow: hidden;
+  position: relative;
+  width: calc(var(--s) * 10);
+}
+.board.is-over { filter: grayscale(0.8); }
+.row { display: flex; }
+
+.square {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.07);
+  flex: none;
+  height: var(--s);
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  transition: none;
+  width: var(--s);
+}
+.square:hover, .square:active { background: rgb(255 255 255 / 0.08); transform: none; }
+
+.block, .square.block {
+  background: var(--c1);
+  border-radius: calc(var(--s) * 0.14);
+  box-shadow: inset 0 calc(var(--s) * 0.12) 0 rgb(255 255 255 / 0.28), inset 0 calc(var(--s) * -0.12) 0 rgb(0 0 0 / 0.22), inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.square.ghost { background: color-mix(in srgb, var(--c1) 45%, transparent); }
+.square.goal { outline: 2px dashed #9fd0f5; outline-offset: -2px; }
+.square:focus-visible { outline: 3px solid #ffd34d; outline-offset: -2px; }
+.is-editing .square { box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25); }
+.is-editing .square.block { opacity: 0.9; }
+
+/* Pieces and rows on the move, over the real squares. */
+.layer { inset: 0; pointer-events: none; position: absolute; }
+.layer.old { background: #1b2430; }
+.layer .block, .mini .block { height: var(--s); left: calc(var(--c) * var(--s)); position: absolute; top: calc(var(--r) * var(--s)); width: var(--s); }
+
+/* ---------- the pieces to come ---------- */
+
+.coming { flex: none; text-align: center; width: 72px; }
+.coming > span { color: var(--ps-muted); display: block; font-size: var(--ps-text-sm); }
+.coming > .mini { margin: 6px auto 0; min-height: 66px; }
+.mini { --s: 16px; display: block; height: calc(var(--h) * var(--s)); position: relative; width: calc(var(--w) * var(--s)); }
+@media (min-width: 960px) { .coming { width: 96px; } .coming > .mini { --s: 21px; min-height: 84px; } }
+
+.pick { display: grid; gap: 5px; grid-template-columns: repeat(7, 1fr); }
+.pick button { align-items: center; display: flex; justify-content: center; min-height: 42px; min-width: 0; padding: 0; }
+.pick button[aria-checked="true"] { background: var(--ps-accent-soft); border-color: var(--ps-accent); }
+.pick .mini { --s: 9px; }
+#picker p { color: var(--ps-muted); font-size: var(--ps-text-sm); margin: var(--ps-space-3) 0 6px; }
+
+/* ---------- the buttons ---------- */
+
+#best { min-width: 212px; }
+.autoplay { align-items: center; display: inline-flex; gap: 6px; }
+.autoplay svg { fill: currentColor; height: 16px; width: 16px; }
+.autoplay[aria-pressed="false"] .stop, .autoplay[aria-pressed="true"] .go { display: none; }
+#hands svg { display: block; fill: none; height: 20px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; width: 20px; }
+#hands button { min-width: 62px; }
+#left, #right { display: inline-grid; place-items: center; }
+#tools { flex-wrap: nowrap; }
+#tools > button { white-space: nowrap; }
+@media (max-width: 400px) { #tools { gap: 5px; } #tools > button { font-size: var(--ps-text-sm); padding-inline: 10px; } }
+@media (max-width: 340px) { #tools > button { padding-inline: 7px; } #best { min-width: 0; } #hands button { min-width: 54px; } }
+
+@media (min-width: 960px) {
+  .play { --s: min(34px, max(18px, (100svh - 230px) / 20)); }
+  .side { padding-top: 44px; }
+}
