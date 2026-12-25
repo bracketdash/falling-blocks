@@ -6,7 +6,7 @@ The falling blocks game with no clock, a hint for every piece, and a player that
 2. Tap **Auto** to watch it play. The arrow at the top right makes it go faster.
 3. Tap **Make a mess** to give it a pile full of holes, and watch it dig itself out. Turn on **Make another mess once it's tidy** to keep that going.
 4. To play yourself, tap the board to move your piece there, or use the arrows. **Turn** turns it and **Drop** lets it go. Pieces wait until you're ready. With a keyboard, the arrow keys do it all: up turns the piece and down drops it. Undo takes back a drop.
-5. The dashed outline is the best place for the piece, with a line that says what it does. The blue button drops it there.
+5. The dashed outline is the best place for the piece, with a line that says what it does. The blue button drops it there. Turn off **Show hints** to play on your own.
 6. Playing somewhere else? Tap **Edit** to copy in your board, your piece and the next one.
 
 Your game is saved in your browser.

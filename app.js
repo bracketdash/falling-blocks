@@ -22,13 +22,14 @@
   let game = normalize(saved.game) || fresh();
   let history = Playset.store.history(60, saved.history, normalize);
   let again = saved.again === true; // make another mess when this one is cleared up
+  let hints = saved.hints !== false; // show the best place
   let editing = false;
   let ranked = [];                  // the ways to drop this piece, best first
   let at = { turn: 0, col: 3 };     // where the player is holding it
   let mine = false;                 // has the player moved it?
   let selected = (ROWS - 1) * COLS; // the square the keyboard is on, when editing
 
-  const save = () => Playset.store.write(STORAGE_KEY, { game, history: history.list, again }, { shrink: () => history.halve() });
+  const save = () => Playset.store.write(STORAGE_KEY, { game, history: history.list, again, hints }, { shrink: () => history.halve() });
   const piece = () => PIECES[game.queue[0]];
   const isOver = () => !ranked.length;
 
@@ -181,9 +182,9 @@
 
   function render() {
     if (editing) stopMoving();
-    const over = isOver(), top = ranked[0], showBest = !editing && !auto?.on && !over;
+    const over = isOver(), top = ranked[0], free = !editing && !auto?.on && !over, showBest = free && hints;
     const goal = new Set(showBest ? B.drop(game.board, game.queue[0], top.turn, top.col).cells : []);
-    const d = showBest && mine ? B.drop(game.board, game.queue[0], at.turn, at.col) : null, ghost = new Set(d ? d.cells : []);
+    const d = free && (mine || !hints) ? B.drop(game.board, game.queue[0], at.turn, at.col) : null, ghost = new Set(d ? d.cells : []);
     squares.forEach((el, i) => {
       const v = game.board[i];
       el.className = `square${v ? ` block p${v}` : ""}${goal.has(i) ? " goal" : ""}${ghost.has(i) ? ` ghost p${game.queue[0]}` : ""}`;
@@ -201,6 +202,7 @@
     $("edit").textContent = editing ? "Done" : "Edit";
     $("edit").classList.toggle("ps-btn--primary", editing);
     $("undo").disabled = !history.canUndo();
+    $("best").hidden = !hints;
     $("best").disabled = over || !!auto?.on;
     $("best").textContent = over ? "No room left" : bestText(top);
     ["left", "turn", "right", "drop"].forEach((id) => { $(id).disabled = over; });
@@ -208,11 +210,12 @@
     $("status").textContent = editing ? "Set up your board" : over ? "Piled up to the top" : `${game.lines.toLocaleString("en-US")} ${game.lines === 1 ? "line" : "lines"}`;
     $("hint").textContent = editing ? "Tap squares to fill or empty them, then pick your piece and the next one."
       : over ? `That was ${game.pieces.toLocaleString("en-US")} pieces. Undo, or start over.`
-        : auto?.on ? `${game.pieces.toLocaleString("en-US")} pieces so far.`
+        : auto?.on || !hints ? `${game.pieces.toLocaleString("en-US")} ${game.pieces === 1 ? "piece" : "pieces"} so far.`
           : d ? `Yours: ${B.describe(game.board, ranked.find((x) => x.turn === at.turn && x.col === at.col)) || "Fits."}`
             : B.describe(game.board, top);
     document.querySelectorAll("#picker [data-piece]").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.piece === game.queue[b.dataset.slot === "now" ? 0 : 1])));
     $("again").checked = again;
+    $("hints").checked = hints;
   }
 
   function bestText({ turn, col }) {
@@ -249,7 +252,7 @@
     const i = +el.dataset.i;
     if (editing) { selected = i; paint(i); return; }
     if (isOver()) return;
-    const turn = mine ? at.turn : ranked[0].turn, w = piece().turns[turn].w;
+    const turn = mine || !hints ? at.turn : ranked[0].turn, w = piece().turns[turn].w;
     hold(turn, (i % COLS) - Math.floor((w - 1) / 2));
   });
   Playset.grid.keys(boardEl, { cells: () => squares, cols: COLS, skip: () => false });
@@ -257,7 +260,7 @@
   $("left").addEventListener("click", () => hold(at.turn, at.col - 1));
   $("right").addEventListener("click", () => hold(at.turn, at.col + 1));
   $("turn").addEventListener("click", () => turnIt());
-  $("drop").addEventListener("click", () => { auto.stop(); if (mine || !ranked[0]) dropAt(at.turn, at.col); else hold(at.turn, at.col); });
+  $("drop").addEventListener("click", () => { auto.stop(); if (mine || !hints || !ranked[0]) dropAt(at.turn, at.col); else hold(at.turn, at.col); });
   $("best").addEventListener("click", best);
   function turnIt() {
     const turns = piece().turns, now = turns[at.turn], then = turns[(at.turn + 1) % turns.length];
@@ -268,7 +271,7 @@
     if (editing || isOver() || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
     const onButton = e.target.closest("button, a, input, summary");
     const act = { ArrowLeft: () => hold(at.turn, at.col - 1), ArrowRight: () => hold(at.turn, at.col + 1), ArrowUp: turnIt, ArrowDown: () => { auto.stop(); dropAt(at.turn, at.col); } }[e.key]
-      || (!onButton && e.key === " " ? () => { auto.stop(); dropAt(at.turn, at.col); } : !onButton && e.key === "Enter" ? best : null);
+      || (!onButton && e.key === " " ? () => { auto.stop(); dropAt(at.turn, at.col); } : !onButton && e.key === "Enter" && hints ? best : null);
     if (!act) return;
     e.preventDefault();
     act();
@@ -291,6 +294,7 @@
   $("start-over").addEventListener("click", () => { auto.stop(); start(fresh()); });
   $("mess").addEventListener("click", () => makeMess());
   $("again").addEventListener("change", (e) => { again = e.target.checked; save(); });
+  $("hints").addEventListener("change", (e) => { hints = e.target.checked; save(); render(); });
 
   for (const slot of ["now", "next"]) {
     $(`pick-${slot}`).innerHTML = PIECES.map((p, k) => (p ? `<button type="button" role="radio" data-slot="${slot}" data-piece="${k}" aria-label="${p.name}"><span class="mini"></span></button>` : "")).join("");
