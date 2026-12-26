@@ -21,6 +21,6 @@ It only drops pieces straight down: it won't slide or spin one in under an overh
 
 ## Built with
 
-[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the Auto button, the help window and the light / dark / system switch. Its utils plugin saves the game and moves around the board with the arrow keys. Both load from jsDelivr, and the switch for how fast the pieces move comes from [Hatchlings](https://github.com/bracketdash/hatchlings). The rest of the folder is the page, `app.js` (the page's code), `blocks.js` (the rules and the judging) and `styles.css`. Open `index.html` straight from disk, or see it live.
+[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the Auto button, the help window and the switches for speed and for light / dark / system. Its utils plugin saves the game and moves around the board with the arrow keys. Both load from jsDelivr. The rest of the folder is the page, `app.js` (the page's code), `blocks.js` (the rules and the judging) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
 Tests: `npm install`, then `npm test`. `tests/blocks.test.js` checks thousands of drops against a slow, plain copy of the rules, that it finds the obvious best places, that it lasts 6,000 pieces, and that it digs itself out of a dozen messes. `tests/page.test.js` checks that `index.html` asks for the newest copy of each file. Run `npm run stamp` after changing one, so nobody's browser mixes the new page with an old file it had saved.

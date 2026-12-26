@@ -7,8 +7,7 @@
   const MESS = 12; // rows: a pile it can dig itself out of, though it has to work at it
   const $ = (id) => document.getElementById(id);
   const boardEl = $("board");
-  const rate = () => window.AnimationSpeed?.rate() ?? 1;
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden;
+  const still = () => Playset.calm() || document.hidden;
 
   /** A new game. `queue` has the piece in play, the next one, and the rest of the bag. */
   const fresh = (board = B.empty()) => ({ board, queue: [...B.bag(), ...B.bag()], lines: 0, pieces: 0 });
@@ -59,7 +58,6 @@
 
   let clean = 0; // a moment to enjoy it before the next mess
   const auto = Playset.autoplay($("auto"), {
-    rate,
     step() {
       if (editing || isOver()) return undefined;
       const masks = B.masksOf(game.board), tidy = !B.holes(masks) && B.height(masks) <= 5;
@@ -69,7 +67,7 @@
         return 1100;
       }
       if (!tidy) clean = 0;
-      return Math.max(230, best() * rate() + 60); // (the time it takes comes back at the speed it plays)
+      return Math.max(230, best() * Playset.speed.rate() + 60); // (the time it takes comes back at the speed it plays)
     },
     onChange(on) {
       if (on && editing) editing = false;
@@ -95,7 +93,7 @@
     if (still()) return;
     // It comes up from below.
     rowEls.forEach((row, r) => {
-      if (r >= ROWS - MESS) moving.push(row.animate([{ transform: `translateY(${MESS * 100}%)` }, { transform: "none" }], { duration: 500 / rate(), delay: ((r - ROWS + MESS) * 25) / rate(), easing: "ease-out", fill: "backwards" }));
+      if (r >= ROWS - MESS) moving.push(row.animate([{ transform: `translateY(${MESS * 100}%)` }, { transform: "none" }], { duration: 500 / Playset.speed.rate(), delay: ((r - ROWS + MESS) * 25) / Playset.speed.rate(), easing: "ease-out", fill: "backwards" }));
     });
   }
 
@@ -147,7 +145,7 @@
   function show({ row, lines, before, cells }, p, turn, col) {
     stopMoving();
     if (still()) return 0;
-    const t = PIECES[p].turns[turn], speed = rate(), fall = (90 + row * 13) / speed, flash = lines.length ? 230 / speed : 0, settle = lines.length ? 150 / speed : 0;
+    const t = PIECES[p].turns[turn], speed = Playset.speed.rate(), fall = (90 + row * 13) / speed, flash = lines.length ? 230 / speed : 0, settle = lines.length ? 150 / speed : 0;
     const falling = document.createElement("div");
     falling.className = "layer";
     t.cells.forEach(([r, c]) => falling.append(block(p, row + r, col + c)));
